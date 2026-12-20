@@ -1,0 +1,7 @@
+mlflow==3.18.2
+scikit-learn>=1.6,<1.9
+jupyterlab>=4,<5
+moto[s3]>=5,<6
+boto3
+chromadb>=1,<2
+requests

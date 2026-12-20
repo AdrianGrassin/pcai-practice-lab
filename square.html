@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>WebGL · PCAI</title>
+<style>body{background:#102336;color:white;font:16px system-ui;text-align:center}canvas{width:280px;max-width:90%}</style>
+<p>WebGL · Four vertices, two triangles</p><canvas width="380" height="380"></canvas>
+<script>
+const gl=document.querySelector('canvas').getContext('webgl');
+if(!gl)document.body.innerText='WebGL unavailable. Try a browser with hardware acceleration.';
+else {
+const program=gl.createProgram();
+function shader(kind,src){
+ const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+ gl.attachShader(program,s);
+}
+shader(gl.VERTEX_SHADER,'attribute vec2 pos; attribute vec3 rgb; varying vec3 color; void main(){gl_Position=vec4(pos,0.,1.);color=rgb;}');
+shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 color; void main(){gl_FragColor=vec4(color,1.);}');
+gl.linkProgram(program);gl.useProgram(program);
+const vertices=new Float32Array([
+// x,y, red,green,blue
+-1,-1,1,0,0,
+ 1,-1,0,1,0,
+-1, 1,0,0,1,
+ 1, 1,1,1,0]);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+for(const [name,n,offset] of [['pos',2,0],['rgb',3,8]]){
+ const i=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(i);
+ gl.vertexAttribPointer(i,n,gl.FLOAT,false,20,offset);
+}
+gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+</script>
